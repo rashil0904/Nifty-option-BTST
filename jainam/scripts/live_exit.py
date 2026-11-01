@@ -12,8 +12,13 @@ Unconditional: no P&L check, no stop loss. Limit orders at increasing
 aggression, with a final market order so the exit actually happens.
 
 Once every leg is closed, the trade is archived to results/trade_history.json
-(a local, permanent record kept for future reference). A failure there
-never turns a successful exit into an unreported one.
+and results/build_pnl.py regenerates+pushes the Gross P&L workbook to Drive
+(piggybacked on the trade-closing trigger itself, not a separate cron, so
+the sheet can never go stale between "trade closed" and "someone remembered
+to run the report" -- see that module's own docstring for why it only
+counts trades entered on/after 2026-11-03, after the 2-long/1-short -> 8-
+long/4-short size change). A failure in either step never turns a
+successful exit into an unreported one.
 
 Also sends a Telegram alert (see notify.py) for every outcome: full close
 (order confirmation only -- symbol/qty/entry/exit price, no P&L), or a
@@ -39,6 +44,7 @@ from jainam.broker.order_exec import execute_order
 from jainam.broker.xts_client import XTSDataClient
 from notify import notify
 from position_store import read_position, record_leg_exit, update_position
+from results import build_pnl
 from results.trade_history import append_closed_trade
 
 IST = ZoneInfo("Asia/Kolkata")
@@ -139,8 +145,9 @@ def main() -> int:
 
         try:
             append_closed_trade(final_position)
+            build_pnl.main()
         except Exception as exc:  # noqa: BLE001 -- PnL bookkeeping, must never fail a real exit
-            print(f"    WARNING: trade history archive failed ({exc}); trade closed fine regardless.")
+            print(f"    WARNING: PnL history/report sync failed ({exc}); trade closed fine regardless.")
         return 0
     return 1
 
