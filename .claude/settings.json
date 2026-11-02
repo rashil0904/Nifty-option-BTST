@@ -6,7 +6,10 @@
       "Bash(timeout 90 .venv/bin/python -)",
       "Bash(.venv/bin/python -)",
       "Bash(timeout 120 .venv/bin/python -)",
-      "Bash(timeout 180 .venv/bin/python -)"
+      "Bash(timeout 180 .venv/bin/python -)",
+      "Bash(sed -n '/def get_nifty_spot_1519_close/,/^    def get_open/p' jainam/broker/xts_client.py)",
+      "Bash(sed -n '/def resolve_option_instrument/,/def get_candle_at/p' jainam/broker/xts_client.py)",
+      "Bash(.venv/bin/python -c ' *)"
     ]
   }
 }

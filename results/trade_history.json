@@ -97,5 +97,38 @@
     "exit_date": "2026-10-30",
     "gross_pnl": -1530.75,
     "archived_at": "2026-10-30T09:18:04.658477+05:30"
+  },
+  {
+    "entry_date": "2026-10-30",
+    "direction": "GREEN",
+    "option_type": "CE",
+    "expiry": "2026-11-03",
+    "legs": {
+      "LONG_ATM": {
+        "role": "LONG_ATM",
+        "strike": 23000.0,
+        "instrument_token": 53872,
+        "tradingsymbol": "NIFTY26N0323000CE",
+        "quantity": 130,
+        "avg_price": 129.68,
+        "exit_quantity": 130,
+        "exit_price": 276.6,
+        "exit_timestamp": "2026-11-02T09:18:02.764713+05:30"
+      },
+      "SHORT_OTM": {
+        "role": "SHORT_OTM",
+        "strike": 23300.0,
+        "instrument_token": 53940,
+        "tradingsymbol": "NIFTY26N0323300CE",
+        "quantity": 65,
+        "avg_price": 24.05,
+        "exit_quantity": 65,
+        "exit_price": 76.65,
+        "exit_timestamp": "2026-11-02T09:18:02.551937+05:30"
+      }
+    },
+    "exit_date": "2026-11-02",
+    "gross_pnl": 15680.6,
+    "archived_at": "2026-11-02T09:18:03.511874+05:30"
   }
 ]
