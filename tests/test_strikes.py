@@ -60,3 +60,28 @@ def test_snap_to_strike_rejects_nonpositive_interval():
         snap_to_strike(24637, 0)
     with pytest.raises(ValueError):
         snap_to_strike(24637, -50)
+
+
+# --- synthetic future (K + CE - PE) drives ATM ---
+
+from strategy.strikes import synthetic_future_price
+
+
+def test_synthetic_is_strike_plus_call_minus_put():
+    assert synthetic_future_price(24600, 180.5, 120.0) == pytest.approx(24660.5)
+
+
+def test_synthetic_below_strike_when_put_richer():
+    assert synthetic_future_price(24600, 95.0, 140.0) == pytest.approx(24555.0)
+
+
+def test_atm_from_synthetic_can_differ_from_spot_atm():
+    # spot 24612 -> ATM 24600, but synthetic carries a ~40pt premium -> 24650
+    synthetic = synthetic_future_price(calculate_atm_strike(24612, 50), 150.0, 110.0)
+    assert calculate_atm_strike(24612, 50) == 24600
+    assert calculate_atm_strike(synthetic, 50) == 24650
+
+
+def test_synthetic_rejects_nonpositive_prices():
+    with pytest.raises(ValueError):
+        synthetic_future_price(24600, 0.0, 120.0)

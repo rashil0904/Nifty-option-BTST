@@ -490,6 +490,10 @@ class XTSDataClient:
             NSE_CM_SEGMENT, indices["NIFTY 50"], target_date, time(15, 19)
         ).close
 
+    def get_option_1519_close(self, target_date: date, exchange_instrument_id: int) -> float:
+        """15:19 candle close of a NIFTY option -- feeds the synthetic future."""
+        return self.get_candle_at(NSE_FO_SEGMENT, exchange_instrument_id, target_date, time(15, 19)).close
+
     # --- positions ---------------------------------------------------------
 
     def get_open_nifty_option_positions(self) -> list[dict]:

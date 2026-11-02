@@ -33,6 +33,7 @@ from config import (
     WEEKLY_EXPIRY_WEEKDAY,
 )
 from jainam.broker.xts_client import XTSDataClient
+from jainam.entry_signal import synthetic_1519
 from position_store import PositionLeg, write_no_trade, write_position
 from strategy.direction import Direction, determine_direction
 from strategy.expiry import compute_entry_expiry
@@ -74,16 +75,16 @@ def main() -> None:
         write_no_trade(today, "direction FLAT")
         return
 
-    spot_close_1519 = client.get_nifty_spot_1519_close(today)
-    print(f"Nifty Spot 15:19 close (used for ATM strike): {spot_close_1519}")
-
     expiry = compute_entry_expiry(today, WEEKLY_EXPIRY_WEEKDAY)
     print(f"Expiry: {expiry}")
 
     strike_interval, lot_size = client.resolve_nifty_option_grid(expiry)
     print(f"Strike interval: {strike_interval}, lot size: {lot_size}")
 
-    atm_strike = calculate_atm_strike(spot_close_1519, strike_interval)
+    synthetic = synthetic_1519(client, today, expiry, strike_interval)
+    print(f"Synthetic 15:19 (used for ATM strike): {synthetic:.2f}")
+
+    atm_strike = calculate_atm_strike(synthetic, strike_interval)
     direction_sign = 1 if direction is Direction.GREEN else -1
     otm_strike = calculate_otm_strike(
         atm_strike, OTM_OFFSET_POINTS, strike_interval, direction_sign=direction_sign

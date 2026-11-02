@@ -23,6 +23,18 @@ def snap_to_strike(price: float, strike_interval: float) -> float:
     return steps * strike_interval
 
 
+def synthetic_future_price(reference_strike: float, call_price: float, put_price: float) -> float:
+    """
+    Put-call parity synthetic: K + C - P, from the CE and PE at the same
+    strike K and expiry. This is the underlying the options themselves
+    are priced off, so ATM is chosen from it rather than from spot
+    (user decision, 2026-11-02).
+    """
+    if call_price <= 0 or put_price <= 0:
+        raise ValueError(f"option prices must be positive, got CE={call_price} PE={put_price}")
+    return reference_strike + call_price - put_price
+
+
 def calculate_atm_strike(underlying_price: float, strike_interval: float) -> float:
     """ATM = underlying price rounded to the nearest valid strike."""
     return snap_to_strike(underlying_price, strike_interval)

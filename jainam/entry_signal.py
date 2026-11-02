@@ -1,7 +1,8 @@
 """
 The 15:20 entry decision, shared by live_entry.py. Same rules as
 dry_run_entry.py: VIX filter, Nifty Fut 15:19 close vs 09:15 open,
-ATM from spot 15:19 close, OTM offset, 2:1 plan. Read-only market data.
+ATM from the 15:19 synthetic future (K + CE - PE), OTM offset, 2:1 plan.
+Read-only market data.
 """
 
 from dataclasses import dataclass
@@ -17,7 +18,7 @@ from config import (
 from strategy.direction import Direction, determine_direction
 from strategy.expiry import compute_entry_expiry
 from strategy.plan import build_entry_plan
-from strategy.strikes import calculate_atm_strike, calculate_otm_strike
+from strategy.strikes import calculate_atm_strike, calculate_otm_strike, synthetic_future_price
 from strategy.vix_filter import should_skip_day
 
 
@@ -35,6 +36,21 @@ class EntrySignal:
     legs: list  # [{role, strike, instrument_token, tradingsymbol, quantity}]
 
 
+def synthetic_1519(client, today: date, expiry: date, strike_interval: float, log=print) -> float:
+    """15:19 synthetic future for the trading expiry. The reference strike K
+    is the strike nearest spot (spot only picks K -- the ATM itself comes
+    from the synthetic); CE and PE are their 15:19 candle closes at K."""
+    spot = client.get_nifty_spot_1519_close(today)
+    ref_strike = calculate_atm_strike(spot, strike_interval)
+    ce = client.resolve_option_instrument(ref_strike, "CE", expiry)
+    pe = client.resolve_option_instrument(ref_strike, "PE", expiry)
+    ce_close = client.get_option_1519_close(today, ce["instrument_token"])
+    pe_close = client.get_option_1519_close(today, pe["instrument_token"])
+    synthetic = synthetic_future_price(ref_strike, ce_close, pe_close)
+    log(f"Spot 15:19 {spot} -> ref strike {ref_strike}: CE {ce_close}, PE {pe_close} -> synthetic {synthetic:.2f}")
+    return synthetic
+
+
 def compute_entry_signal(client, today: date, log=print) -> EntrySignal | NoTrade:
     vix = client.get_india_vix()
     log(f"India VIX: {vix}")
@@ -49,15 +65,15 @@ def compute_entry_signal(client, today: date, log=print) -> EntrySignal | NoTrad
     if direction is Direction.FLAT:
         return NoTrade("direction FLAT")
 
-    spot_close_1519 = client.get_nifty_spot_1519_close(today)
     expiry = compute_entry_expiry(today, WEEKLY_EXPIRY_WEEKDAY)
     strike_interval, lot_size = client.resolve_nifty_option_grid(expiry)
+    synthetic = synthetic_1519(client, today, expiry, strike_interval, log)
 
-    atm_strike = calculate_atm_strike(spot_close_1519, strike_interval)
+    atm_strike = calculate_atm_strike(synthetic, strike_interval)
     direction_sign = 1 if direction is Direction.GREEN else -1
     otm_strike = calculate_otm_strike(atm_strike, OTM_OFFSET_POINTS, strike_interval, direction_sign=direction_sign)
     option_type = "CE" if direction is Direction.GREEN else "PE"
-    log(f"Spot 15:19 {spot_close_1519}, expiry {expiry}, ATM {atm_strike}, OTM {otm_strike} ({option_type})")
+    log(f"Synthetic 15:19 {synthetic:.2f}, expiry {expiry}, ATM {atm_strike}, OTM {otm_strike} ({option_type})")
 
     instruments = {
         "LONG_ATM": client.resolve_option_instrument(atm_strike, option_type, expiry),
