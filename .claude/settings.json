@@ -9,7 +9,10 @@
       "Bash(timeout 180 .venv/bin/python -)",
       "Bash(sed -n '/def get_nifty_spot_1519_close/,/^    def get_open/p' jainam/broker/xts_client.py)",
       "Bash(sed -n '/def resolve_option_instrument/,/def get_candle_at/p' jainam/broker/xts_client.py)",
-      "Bash(.venv/bin/python -c ' *)"
+      "Bash(.venv/bin/python -c ' *)",
+      "Bash(grep -v '^\\\\s*$')",
+      "Bash(.venv/bin/python jainam/scripts/live_entry.py)",
+      "Bash(tee -a /root/nifty_btst_entry.log)"
     ]
   }
 }

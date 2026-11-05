@@ -60,6 +60,10 @@ from datetime import date
 
 MARKET_HOLIDAYS = {
     date(2026, 10, 2),  # Gandhi Jayanti
+    # Inferred 2026-11-03 from Jainam's expiry list (Tue weeklies moved to Mon
+    # 09-Nov and 23-Nov) -- missing 10-Nov crashed that day's 15:20 entry.
+    date(2026, 11, 10),
+    date(2026, 11, 24),
 }
 
 # --- Entry ---------------------------------------------------------------
