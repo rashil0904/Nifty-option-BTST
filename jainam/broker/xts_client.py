@@ -101,7 +101,10 @@ class SessionInvalidatedError(Exception):
 # 0006 "Token/Authorization not found" (market data -- found live 2026-10-29: a cached
 # market token that had gone stale overnight hit this code, not 0007, and fell through
 # to a plain HTTPError since it wasn't in this set -- no retry/re-login was attempted).
-SESSION_INVALID_CODES = {"e-session-0007", "e-session-0005", "e-session-0006"}
+# e-token-0001 "Invalid Token" (interactive -- found live 2026-11-18 in wednesday_nifty's
+# equivalent client: a stale interactive token hit this code instead of the e-session-*
+# family and crashed outright; porting the fix here since this client shares the bug).
+SESSION_INVALID_CODES = {"e-session-0007", "e-session-0005", "e-session-0006", "e-token-0001"}
 # The keys can't be split per project (user decision 2026-10-28), so clashes
 # are a fact of life: be persistent rather than fail a live run.
 SESSION_RETRIES = 10
