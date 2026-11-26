@@ -12,7 +12,8 @@
       "Bash(.venv/bin/python -c ' *)",
       "Bash(grep -v '^\\\\s*$')",
       "Bash(.venv/bin/python jainam/scripts/live_entry.py)",
-      "Bash(tee -a /root/nifty_btst_entry.log)"
+      "Bash(tee -a /root/nifty_btst_entry.log)",
+      "Bash(.venv/bin/python -c \"import json;p=json.load\\(open\\('positions.json'\\)\\);print\\(p['entry_date'],p['status']\\)\")"
     ]
   }
 }
