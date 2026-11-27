@@ -34,10 +34,11 @@ LONG_LEG_LOTS_PER_UNIT = 2
 SHORT_LEG_LOTS_PER_UNIT = 1
 
 # Number of ratio-units to trade per signal. Confirm with user before
-# changing. 2 = 4 long / 2 short lots (confirmed by user, 2026-11-13).
+# changing. 4 = 8 long / 4 short lots (confirmed by user, 2026-11-27).
 # History: 1 = 2L/1S before 2026-11-03; 4 = 8L/4S 11-03 to 11-04;
-# 2 = 4L/2S 11-05 to 11-06; 4 = 8L/4S 11-07 to 11-12; 2 from 11-13.
-POSITION_SIZE_MULTIPLIER = 2
+# 2 = 4L/2S 11-05 to 11-06; 4 = 8L/4S 11-07 to 11-12; 2 = 4L/2S
+# 11-13 to 11-26; 4 from 11-27.
+POSITION_SIZE_MULTIPLIER = 4
 
 # --- Expiry ---------------------------------------------------------------
 # Nifty weekly expiry weekday, Python `date.weekday()` numbering
